@@ -2,10 +2,12 @@
   "use strict";
 
   const questions = [
-    { id: "premam", emoji: "❤️ 🦋 🎓", answer: "Premam" },
-    { id: "drishyam", emoji: "👁️ 📺 👮", answer: "Drishyam" },
-    { id: "manichitrathazhu", emoji: "🔑 💃 👻", answer: "Manichitrathazhu" },
-    { id: "kumbalangi-nights", emoji: "🐟 🌙 🏠", answer: "Kumbalangi Nights" }
+    { id: "manichithrathazhu", emoji: "🔔🖼️🔒", answer: "മണിച്ചിത്രത്താഴ്" },
+    { id: "vadhu", emoji: "👰🏻‍♀️🩺", answer: "വധു ഡോക്ടറാണ്" },
+    { id: "nadodi", emoji: "🏞️🏃🏻‍♂️💨", answer: "നാടോടിക്കാറ്റ്" },
+    { id: "thenmaavu", emoji: "🍯🌳⬆️", answer: "തേൻ മാവിൻ കൊമ്പത്തു" },
+    { id: "runbaby", emoji: "🏃🏻‍♂️👶🏻🏃🏻‍♂️", answer: "റൺ ബേബി റൺ" },
+    { id: "kilichundan", emoji: "🐥👄🥭", answer: "കിളിച്ചുണ്ടൻ മാമ്പഴം" }
   ];
   const prizes = [
     { id: "water-bottle", name: "Water bottle", available: true },
