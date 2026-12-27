@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isha’s Birthday Game Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:#2E1A52;font-family:'Baloo Chettan 2',system-ui,sans-serif;font-weight:800;color:#2E1A52}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;background:linear-gradient(#FFE4F0,#E9DDFB 50%,#C5F0EE)}
+#view{position:absolute;inset:60px 96px 90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center}
+h1,h2,p{margin:0;line-height:1.3}h1{font-size:104px}h2{font-size:76px}p{font-size:44px}
+button{font-family:inherit;font-weight:800;font-size:42px;color:#fff;background:var(--c,#6B349A);border:6px solid #fff;border-radius:99px;padding:12px 52px;cursor:pointer}
+button:hover{filter:brightness(1.1)}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:36px;align-items:center;justify-content:center}
+.panel{background:#FFFDFA;border:8px solid var(--c,#fff);border-radius:48px;padding:32px 56px}
+.tile{width:520px;height:640px;border-radius:48px;color:var(--c);background:#FFFDFA;border:8px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px}
+.big{font-size:200px;line-height:1.3}
+.tile .big{font-size:150px;white-space:nowrap}
+.cards{position:relative;width:1640px;height:380px}
+.card{position:absolute;top:0;width:240px;height:360px;border-radius:32px;font-size:100px;padding:0;transition:left .8s ease-in-out,transform .4s}
+.card small{display:block;font-size:52px}
+#wheel{width:700px;height:700px;border-radius:50%;border:14px solid #fff;position:relative;transition:transform 4s cubic-bezier(.15,.7,.1,1)}
+#wheel span{position:absolute;left:220px;top:306px;width:230px;text-align:center;font-size:36px}
+.wave{display:flex;gap:16px;height:160px;align-items:center}.wave i{width:22px;height:30px;border-radius:12px;background:#00696B}
+.playing i{animation:w .5s ease-in-out infinite alternate}.playing i:nth-child(3n){animation-delay:.2s}.playing i:nth-child(2n){animation-delay:.35s}
+@keyframes w{to{height:160px}}
+#home{position:absolute;left:30px;top:24px;font-size:30px;padding:4px 28px}
+#drawer{position:absolute;right:0;top:0;bottom:0;width:460px;background:#2E1A52;padding:50px 40px;display:none;flex-direction:column;gap:20px;z-index:5}
+#drawer.open{display:flex}
+.confirm-dialog{width:min(760px,calc(100vw - 40px));max-width:none;padding:0;overflow:visible;border:0;border-radius:42px;background:#FFFDFA;color:#2E1A52;text-align:center;box-shadow:0 24px 80px rgba(27,13,48,.35);font-family:'Baloo Chettan 2',system-ui,sans-serif}
+.confirm-dialog::backdrop{background:rgba(36,19,63,.58);backdrop-filter:blur(8px)}
+.confirm-dialog__content{display:flex;flex-direction:column;align-items:center;gap:18px;padding:42px 48px 46px;border:8px solid #fff;border-radius:inherit;background:linear-gradient(145deg,#FFFDFA,#F3EAFA)}
+.confirm-dialog__art{font-size:76px;line-height:1}
+.confirm-dialog h2{color:#6B349A;font-size:58px}
+.confirm-dialog p{font-size:34px}
+.confirm-dialog__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:8px}
+.confirm-dialog__actions button{padding:10px 24px;font-size:26px}
+.confirm-dialog__cancel{--c:#00696B}
+.confirm-dialog__confirm{--c:#A8235A}
+.fall{position:absolute;top:-30px;width:18px;height:28px;animation:fall 3s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(1150px) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="view"></div><button id="home">Game Hub</button><div id="drawer"></div></div>
+<dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+ <div class="confirm-dialog__content"><div class="confirm-dialog__art" aria-hidden="true">🐚</div><h2 id="confirm-title">Ready to reveal?</h2><p id="confirm-message">Reveal the answer?</p>
+  <form method="dialog" class="confirm-dialog__actions"><button type="submit" value="cancel" class="confirm-dialog__cancel">Not yet</button><button type="submit" value="confirm" class="confirm-dialog__confirm">Reveal answer</button></form>
+ </div>
+</dialog>
+<script>
+// ---------- EDIT YOUR CONTENT HERE ----------
+const MOVIES=[['❤️ 🦋 🎓','Premam'],['👁️ 📺 👮','Drishyam'],['🔑 💃 👻','Manichitrathazhu'],['🐟 🌙 🏠','Kumbalangi Nights']];
+// For a real clip use {name, info, file:'songs/one.mp3'}. "notes" plays a sample tune.
+const SONGS=[
+ {name:'Twinkle Twinkle Little Star',info:'Nursery rhyme',notes:[262,262,392,392,440,440,392,0,349,349,330,330,294,294,262]},
+ {name:'Happy Birthday',info:'Party classic',notes:[262,262,294,262,349,330,0,262,262,294,262,392,349]},
+ {name:'Ode to Joy',info:'Beethoven',notes:[330,330,349,392,392,349,330,294,262,262,294,330,330,294,294]}];
+const PRIZES=['Water bottle','Soap','Chocolate','Notebook','Keychain','Mystery gift'];
+const CARD_GIFTS=4, CARD_COUNT=6, SWAPS=8, SWAP_MS=800;
+
+// ---------- CORE ----------
+const $=s=>document.querySelector(s), view=$('#view'), drawer=$('#drawer');
+let timers=[], actions=[], audio=null, current=null;
+const confirmDialog=$('#confirm-dialog');
+function confirmReveal(){return new Promise(resolve=>{confirmDialog.addEventListener('close',()=>resolve(confirmDialog.returnValue==='confirm'),{once:true});confirmDialog.showModal();confirmDialog.querySelector('[value="confirm"]').focus()})}
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function stopAll(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];stopSound();}
+function show(html,acts=[]){stopAll();view.innerHTML=html;actions=acts;
+ acts.forEach(a=>view.querySelectorAll(`[data-a="${a[0]}"]`).forEach(b=>b.onclick=a[1]));drawDrawer();$('#home').hidden=!current;}
+const btn=(n,c='#6B349A')=>`<button data-a="${n}" style="--c:${c}">${n}</button>`;
+function drawDrawer(){drawer.innerHTML='<p style="color:#fff">Host controls</p>';
+ [...actions,['Game Hub',hub],['Reset progress',()=>{localStorage.clear();hub()}]].forEach(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;drawer.append(b)});}
+const load=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function confetti(){for(let i=0;i<90;i++){const d=document.createElement('div');d.className='fall';d.style.cssText=`left:${Math.random()*1900}px;background:${['#A8235A','#6B349A','#00969A','#FFC83D'][i%4]};animation-delay:${Math.random()}s`;$('#stage').append(d);setTimeout(()=>d.remove(),4200)}}
+function stopSound(){if(audio){audio.stop();audio=null}}
+
+function hub(){current=null;drawer.classList.remove('open');
+ show(`<h1>Isha’s Birthday Bash</h1><p>Laugh, play and win prizes!</p><div class="row">${GAMES.map((g,i)=>`<button class="tile" data-g="${i}" style="--c:${g.color}"><span class="big">${g.art}</span><span style="font-size:58px">${g.title}</span><span style="font-size:36px">${g.desc}</span></button>`).join('')}</div>`);
+ view.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>intro(GAMES[b.dataset.g]));}
+function intro(g){current=g;show(`<div class="big">${g.art}</div><h1 style="color:${g.color}">${g.title}</h1><p>${g.desc}</p>${btn('Start Game',g.color)}`,[['Start Game',()=>rules(g)]]);}
+function rules(g){show(`<h2 style="color:${g.color}">House rules</h2>${g.rules.map((r,i)=>`<div class="panel" style="width:1500px"><p>${i+1}. ${r}</p></div>`).join('')}${btn('Let’s play!',g.color)}`,[['Let’s play!',g.start]]);}
+function finish(text){show(`<div class="big">🎉 🧜‍♀️ 🎁</div><h2>${text}</h2>${btn('Back to Game Hub')}`,[['Back to Game Hub',hub]]);confetti();}
+
+// 60-second timer shared by games. It never reveals by itself.
+function makeTimer(){let left=60,id=null;
+ const draw=()=>{const t=$('#time');if(t){t.textContent=left;$('#bar').style.width=left/60*100+'%'}};
+ const pause=()=>{clearInterval(id);id=null};
+ const start=()=>{if(id||!left)return;id=setInterval(()=>{left--;draw();if(!left)pause()},1000);timers.push(id)};
+ return {acts:[['Start',start],['Pause',pause],['Stop',()=>{pause();left=60;draw()}]],
+ html:'<div class="row"><h1 id="time">60</h1><div style="width:900px;height:28px;background:#fff;border-radius:20px"><div id="bar" style="width:100%;height:100%;border-radius:20px;background:#A8235A"></div></div></div>'};}
+
+// ---------- GAME 1 ----------
+function movie(){const n=load('movie');if(n>=MOVIES.length)return finish('Games done, prizes won. Now let’s celebrate!');
+ const [emoji,name]=MOVIES[n],t=makeTimer(),next=()=>{save('movie',n+1);movie()};
+ show(`<p>Question ${n+1}/${MOVIES.length}</p><div class="panel big" style="--c:#6B349A;min-width:1200px">${emoji}</div>${t.html}<div class="row">${t.acts.map(a=>btn(a[0])).join('')}${btn('Reveal answer','#A8235A')}</div>`,
+ [...t.acts,['Reveal answer',async()=>{if(!await confirmReveal())return;show(`<p>The answer is</p><h1 class="panel">${name}</h1><div class="row">${btn('Spin the wheel','#A8235A')}${btn('Next question')}</div>`,[['Spin the wheel',()=>wheel(next)],['Next question',next]]);confetti()}]]);}
+function wheel(next){const cols=['#F6B8D2','#CDB8F0','#9FE3DF','#FFD0C2','#BBD9F7','#FFF0B8'],step=360/PRIZES.length;let spun=false;
+ show(`<h2>Wheel of Luck!</h2><div style="border-left:36px solid transparent;border-right:36px solid transparent;border-top:64px solid #A8235A;margin-bottom:-60px;z-index:1"></div><div id="wheel" style="background:conic-gradient(${PRIZES.map((p,i)=>`${cols[i%6]} ${i*step}deg ${(i+1)*step}deg`)})">${PRIZES.map((p,i)=>`<span style="transform:rotate(${i*step+step/2-90}deg) translateX(200px)">${p}</span>`).join('')}</div>${btn('Spin','#A8235A')}`,
+ [['Spin',()=>{if(spun)return;spun=true;view.querySelector('[data-a=Spin]').disabled=true;const w=Math.floor(Math.random()*PRIZES.length);$('#wheel').style.transform=`rotate(${1800-(w*step+step/2)}deg)`;
+ later(()=>{show(`<p>You won</p><h1 class="panel">${PRIZES[w]}</h1>${btn('Next question','#A8235A')}`,[['Next question',next]]);confetti()},4400)}]]);}
+
+// ---------- GAME 2 ----------
+function cards(){let phase='show';const list=Array.from({length:CARD_COUNT},(_,i)=>({gift:i<CARD_GIFTS,r:Math.random()})).sort((a,b)=>a.r-b.r);
+ show(`<h2 id="msg">Remember where the gifts are!</h2><div class="cards"></div><div class="row">${btn('Shuffle','#A8235A')}${btn('New round')}</div>`,[['Shuffle',shuffle],['New round',cards]]);
+ list.forEach((c,i)=>{c.slot=i;c.el=document.createElement('button');c.el.className='card';view.querySelector('.cards').append(c.el);face(c,true);c.el.onclick=()=>{if(phase!=='guess')return;phase='done';face(c,true,c.slot+1);$('#msg').textContent=c.gift?'You won a gift!':'No gift this time!';if(c.gift)confetti()}});
+ function face(c,open,num){c.el.style.left=c.slot*280+'px';c.el.style.setProperty('--c',open?'#FFFDFA':'#6B349A');c.el.style.color=open?'#2E1A52':'#fff';c.el.innerHTML=(open?(c.gift?'🎁':'💨'):'🐚')+`<small>${num||(open?(c.gift?'Gift':'Empty'):'')}</small>`;}
+ function shuffle(){if(phase!=='show')return;phase='mix';view.querySelector('[data-a=Shuffle]').disabled=true;$('#msg').textContent='Keep watching...';list.forEach(c=>face(c,false));let n=0;
+  (function swap(){list.forEach(c=>c.el.style.transform='');if(n++>=SWAPS){phase='guess';$('#msg').textContent='Which number has a gift?';return list.forEach(c=>face(c,false,c.slot+1))}
+   const a=Math.floor(Math.random()*CARD_COUNT),b=(a+1+Math.floor(Math.random()*(CARD_COUNT-1)))%CARD_COUNT,x=list.find(c=>c.slot===a),y=list.find(c=>c.slot===b);
+   x.slot=b;y.slot=a;[x,y].forEach((c,i)=>{c.el.style.transitionDuration=SWAP_MS+'ms,400ms';c.el.style.transform=`translateY(${i?45:-45}px)`;c.el.style.left=c.slot*280+'px'});later(swap,SWAP_MS+150)})();}}
+
+// ---------- GAME 3 ----------
+function play(s,wave){stopSound();const done=()=>wave.classList.remove('playing');
+ const fail=()=>{done();const m=$('#note');if(m)m.textContent='Could not play this clip. Skip to the next song.'};
+ if(s.file){const a=new Audio(s.file);a.onended=done;a.onerror=fail;a.play().then(()=>wave.classList.add('playing')).catch(fail);audio={stop:()=>{a.pause();done()},pause:()=>{a.pause();done()}};return}
+ const ctx=new AudioContext();s.notes.forEach((f,i)=>{if(!f)return;const o=ctx.createOscillator(),g=ctx.createGain(),at=ctx.currentTime+i*.4;o.frequency.value=f;g.gain.setValueAtTime(.3,at);g.gain.exponentialRampToValueAtTime(.001,at+.38);o.connect(g).connect(ctx.destination);o.start(at);o.stop(at+.4)});
+ wave.classList.add('playing');const id=setTimeout(done,s.notes.length*400);const end=()=>{clearTimeout(id);done();ctx.close()};audio={stop:end,pause:()=>{end();audio=null}};}
+function song(){const n=load('song');if(n>=SONGS.length)return finish('You heard it, you nailed it! Time to cut the cake!');
+ const s=SONGS[n],t=makeTimer(),next=()=>{save('song',n+1);song()};
+ const go=()=>play(s,view.querySelector('.wave'));
+ const acts=[['Play / Replay',go],['Stop audio',()=>{if(audio)audio.pause()}],...t.acts];
+ show(`<p>Song ${n+1}/${SONGS.length}</p><div style="font-size:120px">🎧 🎵</div><div class="wave">${'<i></i>'.repeat(24)}</div><p id="note"></p>${t.html}<div class="row">${acts.map(a=>btn(a[0],'#00696B')).join('')}</div><div class="row">${btn('Reveal answer','#A8235A')}</div>`,
+ [...acts,['Reveal answer',async()=>{if(!await confirmReveal())return;show(`<p>The song was</p><h1 class="panel">${s.name}</h1><p>${s.info}</p>${btn('Next song','#00696B')}`,[['Next song',next]]);confetti()}]]);}
+
+// ---------- GAME REGISTRY: add a new game with one entry ----------
+const GAMES=[
+ {title:'Movie Mania!',art:'🎬🍿',color:'#6B349A',desc:'Crack the emojis, grab a prize!',start:movie,rules:['Know the answer? Raise your hand, not your chair!','Only 60 seconds. No time for a thinking tea!','Ask your neighbour and you may have to share the prize!']},
+ {title:'Lucky Cards!',art:'🃏🎁',color:'#A8235A',desc:'Watch closely, then pick!',start:cards,rules:[`${CARD_COUNT} cards: ${CARD_GIFTS} hide gifts, the rest hide nothing.`,'Watch closely while the cards shuffle. No blinking!','Call one number. Find a gift and it’s yours!']},
+ {title:'Name That Tune!',art:'🎧🎵',color:'#00696B',desc:'Hear the song, shout its name!',start:song,rules:['Name it before the song ends and you’re a legend!','Humming doesn’t count. Say the name!','Sing along, but don’t scare the neighbours!']}];
+
+$('#home').onclick=hub;
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h')drawer.classList.toggle('open');if(e.key==='Escape')drawer.classList.remove('open')});
+const fit=()=>$('#stage').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`;
+addEventListener('resize',fit);fit();hub();
+</script>
+</body>
+</html>

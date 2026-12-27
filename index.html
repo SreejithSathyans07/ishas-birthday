@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2e1a52">
+  <title>Isha’s Birthday Game Hub</title>
+  <link rel="stylesheet" href="core/hub.css">
+</head>
+<body>
+  <main id="stage" aria-live="polite">
+    <div id="stage-content">
+      <div class="light-rays" aria-hidden="true"></div>
+      <div class="bubbles" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="sea-garden" aria-hidden="true">
+        <svg class="seaweed seaweed-left" viewBox="0 0 280 520" role="presentation">
+          <path class="stem" d="M35 520C90 410 28 300 92 190S100 55 80 8"/>
+          <path class="blade blade-a" d="M60 434C12 418 8 374 20 351c42 8 63 38 40 83Z"/>
+          <path class="blade blade-b" d="M70 375c55-7 74-44 67-73-48-2-83 25-67 73Z"/>
+          <path class="blade blade-c" d="M61 302c-51-14-57-54-40-78 44 12 65 42 40 78Z"/>
+          <path class="blade blade-d" d="M76 231c48-15 59-53 42-78-43 10-67 38-42 78Z"/>
+          <path class="blade blade-e" d="M85 157C39 141 31 104 49 78c41 12 61 42 36 79Z"/>
+          <path class="stem stem-thin" d="M120 520c-4-112 62-177 41-269s-5-148 32-222"/>
+          <path class="blade blade-f" d="M151 339c42-20 49-58 30-81-40 14-59 44-30 81Z"/>
+          <path class="blade blade-g" d="M148 258c-46-13-54-50-38-73 39 10 61 37 38 73Z"/>
+          <path class="blade blade-h" d="M154 174c40-23 44-59 24-80-37 17-54 47-24 80Z"/>
+        </svg>
+        <svg class="seaweed seaweed-right" viewBox="0 0 280 520" role="presentation">
+          <path class="stem" d="M245 520c-55-110 7-220-57-330S180 55 200 8"/>
+          <path class="blade blade-a" d="M220 434c48-16 52-60 40-83-42 8-63 38-40 83Z"/>
+          <path class="blade blade-b" d="M210 375c-55-7-74-44-67-73 48-2 83 25 67 73Z"/>
+          <path class="blade blade-c" d="M219 302c51-14 57-54 40-78-44 12-65 42-40 78Z"/>
+          <path class="blade blade-d" d="M204 231c-48-15-59-53-42-78 43 10 67 38 42 78Z"/>
+          <path class="blade blade-e" d="M195 157c46-16 54-53 36-79-41 12-61 42-36 79Z"/>
+          <path class="stem stem-thin" d="M160 520c4-112-62-177-41-269S114 103 77 8"/>
+          <path class="blade blade-f" d="M129 339c-42-20-49-58-30-81 40 14 59 44 30 81Z"/>
+          <path class="blade blade-g" d="M132 258c46-13 54-50 38-73-39 10-61 37-38 73Z"/>
+          <path class="blade blade-h" d="M126 174c-40-23-44-59-24-80 37 17 54 47 24 80Z"/>
+        </svg>
+        <span class="sea-sparkle sparkle-one">✦</span>
+        <span class="sea-sparkle sparkle-two">✧</span>
+        <span class="sea-sparkle sparkle-three">✦</span>
+        <div class="sea-creatures">
+          <span class="starfish starfish-one"><i></i></span>
+          <span class="starfish starfish-two"><i></i></span>
+          <span class="fish-swimmer fish-swimmer-one"><span class="little-fish fish-one"><i class="fish-tail"></i><i class="fish-fin"></i><i class="fish-eye"></i></span></span>
+          <span class="fish-swimmer fish-swimmer-two"><span class="little-fish fish-two"><i class="fish-tail"></i><i class="fish-fin"></i><i class="fish-eye"></i></span></span>
+          <span class="jellyfish"><i class="jelly-tentacle tentacle-one"></i><i class="jelly-tentacle tentacle-two"></i><i class="jelly-tentacle tentacle-three"></i><i class="jelly-tentacle tentacle-four"></i></span>
+          <span class="css-mermaid">
+            <i class="mermaid-hair"></i>
+            <i class="mermaid-tail"></i>
+            <i class="mermaid-body"></i>
+            <i class="mermaid-arm"></i>
+            <i class="mermaid-face"><b></b></i>
+            <i class="mermaid-top"></i>
+            <i class="mermaid-necklace"></i>
+          </span>
+        </div>
+      </div>
+      <button id="home-button" class="home-button" type="button" hidden>Game Hub</button>
+      <section id="view" aria-label="Birthday games"></section>
+      <aside id="drawer" class="drawer" aria-label="Host controls" aria-hidden="true"></aside>
+      <div id="status" class="status" role="status" aria-live="assertive"></div>
+    </div>
+    <button id="reset-button" class="reset-button" type="button">Reset all games</button>
+  </main>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-dialog__content">
+      <div class="confirm-dialog__art" aria-hidden="true">🐚</div>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-message">Reveal the answer?</p>
+      <form method="dialog" class="confirm-dialog__actions">
+        <button type="submit" value="cancel" class="confirm-dialog__cancel">Not yet</button>
+        <button id="confirm-accept" type="submit" value="confirm" class="confirm-dialog__confirm"></button>
+      </form>
+    </div>
+  </dialog>
+  <script src="core/hub.js"></script>
+  <script src="games/registry.js"></script>
+</body>
+</html>
