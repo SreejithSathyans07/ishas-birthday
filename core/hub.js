@@ -24,6 +24,7 @@
   let page = 0;
   let scheduled = [];
   let resolveConfirmation = null;
+  let soundContext = null;
 
   confirmDialog.addEventListener("close", () => {
     if (!resolveConfirmation) return;
@@ -360,6 +361,7 @@
       get: (key, fallback) => progress[key] === undefined || progress[key] === null ? fallback : progress[key],
       set: (key, value) => { progress[key] = value; return saveProgress(); },
       confirm: confirmInPage,
+      playSound: playSound,
       button,
       escape: escapeHtml,
       render,
@@ -389,6 +391,42 @@
       goHub: requestHub,
       setStatus
     };
+  }
+
+  function playSound(effect) {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) return;
+
+    const sounds = {
+      "card-shuffle": { start: 560, end: 260, duration: 0.12, type: "triangle", volume: 0.12 },
+      "wheel-start": { start: 720, end: 240, duration: 0.35, type: "sawtooth", volume: 0.08 },
+      "wheel-tick": { start: 620, end: 360, duration: 0.055, type: "square", volume: 0.045 }
+    };
+    const sound = sounds[effect];
+    if (!sound) return;
+
+    try {
+      if (!soundContext || soundContext.state === "closed") {
+        soundContext = new AudioContextConstructor();
+      }
+      if (soundContext.state === "suspended") {
+        soundContext.resume().catch(error => console.error("Could not resume sound effects:", error));
+      }
+
+      const oscillator = soundContext.createOscillator();
+      const gain = soundContext.createGain();
+      const startAt = soundContext.currentTime + 0.01;
+      oscillator.type = sound.type;
+      oscillator.frequency.setValueAtTime(sound.start, startAt);
+      oscillator.frequency.exponentialRampToValueAtTime(sound.end, startAt + sound.duration);
+      gain.gain.setValueAtTime(sound.volume, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.001, startAt + sound.duration);
+      oscillator.connect(gain).connect(soundContext.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + sound.duration);
+    } catch (error) {
+      console.error("Could not play sound effect:", error);
+    }
   }
 
   function makeTimer(onChange) {

@@ -110,6 +110,7 @@
           screenActions(),
           { active: true }
         );
+        ctx.confetti();
       }
 
       function finish() {

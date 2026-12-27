@@ -175,6 +175,8 @@
           const pointerAngle = available.indexOf(chosen) * step + step / 2;
           const wheel = document.querySelector("#prize-wheel");
           if (!wheel) throw new Error("Prize wheel was not available.");
+          ctx.playSound("wheel-start");
+          ctx.every(() => ctx.playSound("wheel-tick"), 180);
           wheel.style.transform = `rotate(${1800 - pointerAngle}deg)`;
           ctx.updateActions([stopAction], true);
           ctx.after(() => {

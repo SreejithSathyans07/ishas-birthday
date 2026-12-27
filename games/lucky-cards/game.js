@@ -190,6 +190,7 @@
           }
           const first = Math.floor(Math.random() * CARD_COUNT);
           const second = (first + 1 + Math.floor(Math.random() * (CARD_COUNT - 1))) % CARD_COUNT;
+          ctx.playSound("card-shuffle");
           const left = cards.find(card => card.slot === first);
           const right = cards.find(card => card.slot === second);
           [left.slot, right.slot] = [right.slot, left.slot];
