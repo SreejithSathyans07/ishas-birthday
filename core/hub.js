@@ -398,9 +398,9 @@
     if (!AudioContextConstructor) return;
 
     const sounds = {
-      "card-shuffle": { start: 560, end: 260, duration: 0.12, type: "triangle", volume: 0.12 },
-      "wheel-start": { start: 720, end: 240, duration: 0.35, type: "sawtooth", volume: 0.08 },
-      "wheel-tick": { start: 620, end: 360, duration: 0.055, type: "square", volume: 0.045 }
+      "card-shuffle": { start: 520, end: 180, duration: 0.18, type: "triangle", volume: 0.42 },
+      "wheel-start": { start: 680, end: 120, duration: 0.55, type: "sawtooth", volume: 0.3 },
+      "wheel-tick": { start: 880, end: 420, duration: 0.09, type: "square", volume: 0.24 }
     };
     const sound = sounds[effect];
     if (!sound) return;
@@ -409,21 +409,24 @@
       if (!soundContext || soundContext.state === "closed") {
         soundContext = new AudioContextConstructor();
       }
-      if (soundContext.state === "suspended") {
-        soundContext.resume().catch(error => console.error("Could not resume sound effects:", error));
-      }
+      const context = soundContext;
+      const play = () => {
+        if (context !== soundContext || context.state === "closed") return;
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const startAt = context.currentTime + 0.01;
+        oscillator.type = sound.type;
+        oscillator.frequency.setValueAtTime(sound.start, startAt);
+        oscillator.frequency.exponentialRampToValueAtTime(sound.end, startAt + sound.duration);
+        gain.gain.setValueAtTime(sound.volume, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.001, startAt + sound.duration);
+        oscillator.connect(gain).connect(context.destination);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + sound.duration);
+      };
 
-      const oscillator = soundContext.createOscillator();
-      const gain = soundContext.createGain();
-      const startAt = soundContext.currentTime + 0.01;
-      oscillator.type = sound.type;
-      oscillator.frequency.setValueAtTime(sound.start, startAt);
-      oscillator.frequency.exponentialRampToValueAtTime(sound.end, startAt + sound.duration);
-      gain.gain.setValueAtTime(sound.volume, startAt);
-      gain.gain.exponentialRampToValueAtTime(0.001, startAt + sound.duration);
-      oscillator.connect(gain).connect(soundContext.destination);
-      oscillator.start(startAt);
-      oscillator.stop(startAt + sound.duration);
+      if (context.state === "running") play();
+      else context.resume().then(play).catch(error => console.error("Could not resume sound effects:", error));
     } catch (error) {
       console.error("Could not play sound effect:", error);
     }
