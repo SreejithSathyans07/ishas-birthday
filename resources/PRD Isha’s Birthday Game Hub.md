@@ -42,6 +42,7 @@ Guess a movie from emojis. Screens: intro, rules, puzzle, reveal, prize wheel, p
 
 - [ ] The puzzle shows the question number, a large emoji set and a 60-second timer with a progress indicator
 - [ ] The host can start, pause, resume, stop and reveal at any time
+- [ ] The reveal-answer control stays at the bottom center; both the prize-wheel and no-winner choices ask for confirmation
 - [ ] Reaching zero stops the timer and waits for the host; it does not reveal by itself
 - [ ] A correct guess leads to the prize wheel; otherwise the host skips to the next question
 - [ ] The wheel spins once per winner, and the announced prize matches where it stops
@@ -50,7 +51,7 @@ Guess a movie from emojis. Screens: intro, rules, puzzle, reveal, prize wheel, p
 
 ## Game 02: Lucky Cards
 
-A shuffle-and-guess memory game with 6 cards: 4 hide a gift and 2 are empty.
+A shuffle-and-guess memory game with 6 cards: 3 hide a gift and 3 are empty. Play 6 rounds.
 
 1. All cards are shown face up.
 2. The host presses Shuffle. The cards turn face down and swap in pairs, 8 swaps at about 0.8 seconds each.
@@ -63,15 +64,15 @@ A shuffle-and-guess memory game with 6 cards: 4 hide a gift and 2 are empty.
 - [ ] Clicks are ignored while shuffling, and only one card can be picked per round
 - [ ] Gift count, swap count and swap speed are configurable
 
-A blind guess wins two times in three. Use fewer gift cards to make tracking matter more.
+A blind guess wins one time in two. Use fewer gift cards to make tracking matter more.
 
 ## Game 03: Name That Tune
 
-Name a song from a short clip. Screens: intro, rules, challenge, reveal, completion.
+Name a song from a 20-second clip. Play six short MP3 clips and six matching full tracks from `games/name-that-tune/songs/`. Screens: intro, rules, challenge, reveal, completion.
 
 - [ ] The challenge shows the song number, a 60-second timer and an audio-wave animation that moves only while audio plays
-- [ ] Play, pause and replay work, and replay does not reset the timer
-- [ ] The reveal shows song name, movie or album and, optionally, singers, and stops the audio
+- [ ] The first 20 seconds can be played from the challenge; replay does not reset the timer
+- [ ] The answer screen plays the matching full track from the beginning for up to one minute and includes the song name and optional details
 - [ ] A missing audio file shows a host message and allows skipping
 
 ## Adding more games

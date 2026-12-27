@@ -473,6 +473,14 @@ p { font-size: 36px; }
 
 .row { display: flex; align-items: center; justify-content: center; gap: 24px; }
 .button-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.timer-controls { width: 100%; }
+.reveal-button-dock {
+  position: absolute !important;
+  z-index: 4 !important;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
 .screen-card {
   width: 100%;
   max-width: 1400px;

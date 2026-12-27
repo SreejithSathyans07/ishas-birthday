@@ -13,7 +13,7 @@
   const confirmMessage = document.querySelector("#confirm-message");
   const confirmAccept = document.querySelector("#confirm-accept");
   const STORAGE_KEY = "isha-birthday-game-hub-v1";
-  const defaults = { movieUsed: [], songUsed: [], availablePrizes: null };
+  const defaults = { movieUsed: [], songUsed: [], cardsPlayed: 0, availablePrizes: null };
   const registry = [];
   let progress = { ...defaults };
   let currentGame = null;
@@ -359,6 +359,7 @@
     return {
       get: (key, fallback) => progress[key] === undefined || progress[key] === null ? fallback : progress[key],
       set: (key, value) => { progress[key] = value; return saveProgress(); },
+      confirm: confirmInPage,
       button,
       escape: escapeHtml,
       render,
@@ -437,7 +438,7 @@
     }
 
     return {
-      html: `<div class="timer"><span class="timer-value">${duration}</span><div class="timer-track"><div class="timer-fill"></div></div></div><div class="button-row">${button("timer-start", "Start timer")} ${button("timer-pause", "Pause")} ${button("timer-resume", "Resume")} ${button("timer-stop", "Reset timer")}</div>`,
+      html: `<div class="timer"><span class="timer-value">${duration}</span><div class="timer-track"><div class="timer-fill"></div></div></div><div class="button-row timer-controls">${button("timer-start", "Start timer")} ${button("timer-pause", "Pause")} ${button("timer-resume", "Resume")} ${button("timer-stop", "Reset timer")}</div>`,
       actions() {
         if (left === 0) return [{ id: "timer-stop", label: "Reset timer", run: reset }];
         if (interval !== null) return [

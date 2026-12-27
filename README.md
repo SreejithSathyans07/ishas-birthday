@@ -16,9 +16,9 @@ This is a plain static site—there is no build or workflow configuration. In th
 
 - Movie clues and prize names: `games/movie-mania/game.js`
 - Lucky Cards starts with a no-prize mock shuffle; gift count, card count, swap count, and speed are constants at the top of `games/lucky-cards/game.js`
-- Tune list: `games/name-that-tune/game.js` (the included melodies are generated locally; a song can instead use a local `file` path)
+- Tune list: `games/name-that-tune/game.js`; add short clips named `song-1.mp3` through `song-6.mp3` and matching full tracks named `song-1-full.mp3` through `song-6-full.mp3` to `games/name-that-tune/songs/`, then update each song’s title and details in the tune list. The challenge plays the 20-second clip; revealing the answer plays the matching full track for up to one minute.
 - Enable, disable, or order games: each module’s registry metadata
 
 To add a game, copy a game module folder and add its module path and export key to `games/registry.js`. A module load failure is reported without preventing the other registered games from loading.
 
-Keep any licensed or private audio clips out of public hosting; use local clips only in the local party copy.
+Only use audio you have permission to play. Audio added to the songs folder will be included if the site is publicly hosted; keep private clips in a local party copy.

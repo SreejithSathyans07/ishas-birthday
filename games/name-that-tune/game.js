@@ -2,9 +2,12 @@
   "use strict";
 
   const songs = [
-    { id: "twinkle", name: "Twinkle Twinkle Little Star", info: "Nursery rhyme", notes: [262, 262, 392, 392, 440, 440, 392, 0, 349, 349, 330, 330, 294, 294, 262] },
-    { id: "ode-to-joy", name: "Ode to Joy", info: "Ludwig van Beethoven", notes: [330, 330, 349, 392, 392, 349, 330, 294, 262, 262, 294, 330, 330, 294, 294] },
-    { id: "mary-lamb", name: "Mary Had a Little Lamb", info: "Traditional nursery rhyme", notes: [330, 294, 262, 294, 330, 330, 330, 294, 294, 294, 330, 392, 392] }
+    { id: "song-1", name: "Song 1", info: "", file: "games/name-that-tune/songs/song-1.mp3", fullFile: "games/name-that-tune/songs/song-1-full.mp3" },
+    { id: "song-2", name: "Song 2", info: "", file: "games/name-that-tune/songs/song-2.mp3", fullFile: "games/name-that-tune/songs/song-2-full.mp3" },
+    { id: "song-3", name: "Song 3", info: "", file: "games/name-that-tune/songs/song-3.mp3", fullFile: "games/name-that-tune/songs/song-3-full.mp3" },
+    { id: "song-4", name: "Song 4", info: "", file: "games/name-that-tune/songs/song-4.mp3", fullFile: "games/name-that-tune/songs/song-4-full.mp3" },
+    { id: "song-5", name: "Song 5", info: "", file: "games/name-that-tune/songs/song-5.mp3", fullFile: "games/name-that-tune/songs/song-5-full.mp3" },
+    { id: "song-6", name: "Song 6", info: "", file: "games/name-that-tune/songs/song-6.mp3", fullFile: "games/name-that-tune/songs/song-6-full.mp3" }
   ];
 
   window.IshaGames = window.IshaGames || {};
@@ -17,7 +20,7 @@
     order: 3,
     enabled: true,
     rules: [
-      "Listen to the short tune and guess the song.",
+      "Listen to the first 20 seconds and guess the song.",
       "You have 60 seconds. The timer does not reset on replay.",
       "The host reveals the answer when the room is ready!"
     ],
@@ -27,10 +30,16 @@
       let activeSong = null;
       let currentIndex = 0;
       let playback = "stopped";
-      let audioContext = null;
-      let oscillatorTimeout = null;
+      let revealed = false;
 
       const stopAction = { id: "stop-round", label: "Stop round", run: ctx.stopRound };
+
+      function stopTimer() {
+        if (!timer) return;
+        const pauseAction = timer.actions().find(action => action.id === "timer-pause");
+        if (pauseAction) pauseAction.run();
+        timer = null;
+      }
 
       function songOrder() {
         const used = ctx.get("songUsed", []);
@@ -46,19 +55,9 @@
         if (audio) {
           audio.onended = null;
           audio.onerror = null;
+          audio.ontimeupdate = null;
           audio.pause();
           audio = null;
-        }
-        if (oscillatorTimeout !== null) {
-          clearTimeout(oscillatorTimeout);
-          oscillatorTimeout = null;
-        }
-        if (audioContext) {
-          const oldContext = audioContext;
-          audioContext = null;
-          oldContext.close().catch(error => {
-            console.error("Could not close audio context:", error);
-          });
         }
         playback = "stopped";
         setWave(false);
@@ -67,20 +66,24 @@
       function playbackActions() {
         if (playback === "playing") return [
           { id: "pause-audio", label: "Pause audio", run: pauseAudio },
-          { id: "stop-audio", label: "Stop audio", run: closeAudio }
+          { id: "stop-audio", label: "Stop audio", run: stopAudio }
         ];
         if (playback === "paused") return [
           { id: "resume-audio", label: "Resume audio", run: resumeAudio },
-          { id: "stop-audio", label: "Stop audio", run: closeAudio }
+          { id: "stop-audio", label: "Stop audio", run: stopAudio }
         ];
-        return [{ id: "replay-audio", label: "Play / replay", run: playAudio }];
+        return revealed
+          ? [{ id: "play-full-song", label: "Play full song (up to 1 minute)", run: () => playAudio(60, activeSong.fullFile) }]
+          : [{ id: "play-clip", label: "Play first 20 seconds", run: () => playAudio(20) }];
       }
 
       function screenActions() {
         return [
           ...playbackActions(),
-          ...timer.actions(),
-          { id: "reveal-song", label: "Reveal answer", run: reveal },
+          ...(timer ? timer.actions() : []),
+          ...(revealed
+            ? [{ id: "next-song", label: "Next song", run: showNext }]
+            : [{ id: "reveal-song", label: "Reveal answer", run: reveal }]),
           stopAction
         ];
       }
@@ -93,16 +96,18 @@
         closeAudio();
         const used = ctx.get("songUsed", []);
         if (!used.includes(activeSong.id)) ctx.set("songUsed", [...used, activeSong.id]);
-        timer = null;
+        stopTimer();
+        revealed = false;
         startSong();
       }
 
       function reveal() {
         closeAudio();
-        timer = null;
+        stopTimer();
+        revealed = true;
         ctx.render(
-          `<p class="eyebrow">The song was</p><h1 class="panel" style="--accent:#00696b">${ctx.escape(activeSong.name)}</h1><p class="lead">${ctx.escape(activeSong.info)}</p>${ctx.button("next-song", "Next song", "#00696b")}`,
-          [{ id: "next-song", label: "Next song", run: showNext }, stopAction],
+          `<p class="eyebrow">The song was</p><h1 class="panel" style="--accent:#00696b">${ctx.escape(activeSong.name)}</h1>${activeSong.info ? `<p class="lead">${ctx.escape(activeSong.info)}</p>` : ""}<div class="wave" aria-label="Audio waveform">${"<i></i>".repeat(24)}</div><p id="audio-note" class="muted"></p><div class="button-row tune-play-controls">${ctx.button("play-full-song", "Play full song (up to 1 minute)", "#00696b")} ${ctx.button("pause-audio", "Pause audio", "#00696b")} ${ctx.button("resume-audio", "Resume audio", "#00696b")} ${ctx.button("stop-audio", "Stop audio", "#00696b")}</div>${ctx.button("next-song", "Next song", "#00696b")}`,
+          screenActions(),
           { active: true }
         );
       }
@@ -117,73 +122,49 @@
       }
 
       function handleAudioEnd() {
-        playback = "stopped";
-        setWave(false);
+        closeAudio();
         syncActions();
       }
 
-      function playAudio() {
+      function stopAudio() {
+        closeAudio();
+        syncActions();
+      }
+
+      function playAudio(maxDuration, file = activeSong.file) {
         closeAudio();
         const note = document.querySelector("#audio-note");
         if (note) note.textContent = "";
-        if (activeSong.file) {
-          audio = new Audio(activeSong.file);
-          audio.onended = handleAudioEnd;
-          audio.onerror = () => {
-            handleAudioEnd();
-            const message = document.querySelector("#audio-note");
-            if (message) message.textContent = "Could not play this clip. Skip to the next song.";
-          };
-          playback = "playing";
-          audio.play().then(() => {
-            setWave(true);
-            syncActions();
-          }).catch(error => {
-            handleAudioEnd();
-            const message = document.querySelector("#audio-note");
-            if (message) message.textContent = "Could not play this clip. Skip to the next song.";
-            console.error("Could not play song clip:", error);
-          });
-          syncActions();
+        if (!file) {
+          if (note) note.textContent = "No audio file is configured for this song.";
           return;
         }
-        if (typeof AudioContext === "undefined" && typeof webkitAudioContext === "undefined") {
-          if (note) note.textContent = "Audio is not supported in this browser. Skip to the next song.";
-          return;
-        }
-        const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-        audioContext = new AudioContextConstructor();
-        const startAt = audioContext.currentTime + 0.05;
-        activeSong.notes.forEach((frequency, index) => {
-          if (!frequency) return;
-          const oscillator = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          const at = startAt + index * 0.4;
-          oscillator.frequency.value = frequency;
-          gain.gain.setValueAtTime(0.22, at);
-          gain.gain.exponentialRampToValueAtTime(0.001, at + 0.36);
-          oscillator.connect(gain).connect(audioContext.destination);
-          oscillator.start(at);
-          oscillator.stop(at + 0.4);
-        });
+        audio = new Audio(file);
+        audio.onended = handleAudioEnd;
+        audio.onerror = () => {
+          const message = document.querySelector("#audio-note");
+          if (message) message.textContent = `Could not load ${file}. Check that the file exists and is a supported audio format.`;
+          handleAudioEnd();
+        };
+        audio.ontimeupdate = () => {
+          if (audio && maxDuration !== null && audio.currentTime >= maxDuration) handleAudioEnd();
+        };
         playback = "playing";
         setWave(true);
-        audioContext.resume().catch(error => {
-          handleAudioEnd();
+        audio.play().then(() => {
+          syncActions();
+        }).catch(error => {
           const message = document.querySelector("#audio-note");
-          if (message) message.textContent = "Could not play this tune. Try again or skip to the next song.";
+          if (message) message.textContent = "Could not play this song. Try again and check the browser’s audio permissions.";
+          handleAudioEnd();
           console.error("Could not start tune playback:", error);
         });
-        oscillatorTimeout = window.setTimeout(handleAudioEnd, activeSong.notes.length * 400);
         syncActions();
       }
 
       function pauseAudio() {
         if (playback !== "playing") return;
         if (audio) audio.pause();
-        if (audioContext) audioContext.suspend().catch(error => {
-          console.error("Could not pause audio context:", error);
-        });
         playback = "paused";
         setWave(false);
         syncActions();
@@ -203,15 +184,6 @@
           });
           return;
         }
-        if (audioContext) {
-          audioContext.resume().then(() => {
-            playback = "playing";
-            setWave(true);
-            syncActions();
-          }).catch(error => {
-            console.error("Could not resume audio context:", error);
-          });
-        }
       }
 
       function startSong() {
@@ -223,9 +195,10 @@
         activeSong = remaining[0];
         currentIndex = songs.indexOf(activeSong);
         playback = "stopped";
+        revealed = false;
         timer = ctx.createTimer(syncActions);
         ctx.render(
-          `<p class="eyebrow">Song ${currentIndex + 1} of ${songs.length}</p><div class="big-art">🎧 🎵</div><div class="wave" aria-label="Audio waveform">${"<i></i>".repeat(24)}</div><p id="audio-note" class="muted"></p>${timer.html}<div class="button-row">${ctx.button("replay-audio", "Play / replay", "#00696b")} ${ctx.button("pause-audio", "Pause audio", "#00696b")} ${ctx.button("resume-audio", "Resume audio", "#00696b")} ${ctx.button("stop-audio", "Stop audio", "#00696b")} ${ctx.button("reveal-song", "Reveal answer", "#a8235a")}</div>`,
+          `<p class="eyebrow">Song ${currentIndex + 1} of ${songs.length}</p><div class="big-art">🎧 🎵</div><div class="wave" aria-label="Audio waveform">${"<i></i>".repeat(24)}</div><p id="audio-note" class="muted"></p><div class="button-row tune-play-controls">${ctx.button("play-clip", "Play first 20 seconds", "#00696b")} ${ctx.button("pause-audio", "Pause audio", "#00696b")} ${ctx.button("resume-audio", "Resume audio", "#00696b")} ${ctx.button("stop-audio", "Stop audio", "#00696b")}</div>${timer.html}<div class="reveal-button-dock">${ctx.button("reveal-song", "Reveal answer", "#a8235a")}</div>`,
           screenActions(),
           { active: true }
         );
@@ -236,6 +209,7 @@
         stop() {
           closeAudio();
           timer = null;
+          revealed = false;
         }
       };
     }

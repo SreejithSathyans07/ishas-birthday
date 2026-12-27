@@ -41,13 +41,19 @@
       let stopped = false;
 
       const stopAction = { id: "stop-round", label: "Stop round", run: ctx.stopRound };
+      function stopTimer() {
+        if (!timer) return;
+        const pauseAction = timer.actions().find(action => action.id === "timer-pause");
+        if (pauseAction) pauseAction.run();
+        timer = null;
+      }
       function prizeIds() {
         const saved = ctx.get("availablePrizes", null);
         return Array.isArray(saved) ? saved : prizes.filter(prize => prize.available).map(prize => prize.id);
       }
       function usedIds() {
         const saved = ctx.get("movieUsed", []);
-        return Array.isArray(saved) ? saved : [];
+        return Array.isArray(saved) ? saved.filter(id => questions.some(question => question.id === id)) : [];
       }
       function markQuestionUsed() {
         if (!activeQuestion) return;
@@ -56,6 +62,7 @@
         activeQuestion = null;
       }
       function nextQuestion() {
+        stopTimer();
         markQuestionUsed();
         ctx.set("moviePending", null);
         showQuestion();
@@ -96,12 +103,32 @@
         timer = ctx.createTimer(syncActions);
         const question = activeQuestion;
         function reveal() {
-          timer = null;
+          stopTimer();
           ctx.render(
             `<p class="eyebrow">The answer is</p><h1 class="panel" style="--accent:#6b349a">${ctx.escape(question.answer)}</h1><p class="lead">Did someone guess it? Spin for a prize — or skip to the next clue.</p><div class="button-row">${ctx.button("spin-wheel", "Spin the wheel", "#a8235a")} ${ctx.button("skip-prize", "No winner — next question")}</div>`,
             [
-              { id: "spin-wheel", label: "Spin the wheel", run: showWheel },
-              { id: "skip-prize", label: "No winner — next question", run: nextQuestion },
+              {
+                id: "spin-wheel",
+                label: "Spin the wheel",
+                run: async () => {
+                  if (await ctx.confirm({
+                    title: "Spin for a prize?",
+                    message: "Start the prize wheel for this answer?",
+                    confirmLabel: "Spin the wheel"
+                  })) showWheel();
+                }
+              },
+              {
+                id: "skip-prize",
+                label: "No winner — next question",
+                run: async () => {
+                  if (await ctx.confirm({
+                    title: "No winner?",
+                    message: "Skip the prize wheel and continue to the next clue?",
+                    confirmLabel: "Next question"
+                  })) nextQuestion();
+                }
+              },
               stopAction
             ],
             { active: true }
@@ -113,7 +140,7 @@
           ctx.updateActions([...timer.actions(), { id: "reveal-answer", label: "Reveal answer", run: reveal }, stopAction], true);
         }
         ctx.render(
-          `<p class="eyebrow">Question ${used.length + 1} of ${questions.length}</p><div class="panel big-art" style="--accent:#6b349a;min-width:1100px">${question.emoji}</div>${timer.html}<div class="button-row">${ctx.button("reveal-answer", "Reveal answer", "#a8235a")}</div>`,
+          `<p class="eyebrow">Question ${used.length + 1} of ${questions.length}</p><div class="panel big-art" style="--accent:#6b349a;min-width:1100px">${question.emoji}</div>${timer.html}<div class="reveal-button-dock">${ctx.button("reveal-answer", "Reveal answer", "#a8235a")}</div>`,
           [...timer.actions(), { id: "reveal-answer", label: "Reveal answer", run: reveal }, stopAction],
           { active: true }
         );

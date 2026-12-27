@@ -1,8 +1,9 @@
 (function () {
   "use strict";
 
-  const GIFT_COUNT = 4;
+  const GIFT_COUNT = 3;
   const CARD_COUNT = 6;
+  const CARD_ROUNDS = 6;
   const SWAP_COUNT = 8;
   const SWAP_MS = 800;
   const CARD_WIDTH = 230;
@@ -17,7 +18,7 @@
     order: 2,
     enabled: true,
     rules: [
-      `${CARD_COUNT} cards: ${GIFT_COUNT} hide gifts, the rest are empty.`,
+      `${CARD_COUNT} cards: ${GIFT_COUNT} hide gifts and ${CARD_COUNT - GIFT_COUNT} are empty. Play ${CARD_ROUNDS} rounds.`,
       "Watch carefully as the cards swap places.",
       "Call one number and choose a card. One pick per round!"
     ],
@@ -29,6 +30,10 @@
 
       const stopAction = { id: "stop-round", label: "Stop round", run: ctx.stopRound };
       const slotLeft = slot => `${slot * CARD_WIDTH}px`;
+      const playedRounds = () => {
+        const count = ctx.get("cardsPlayed", 0);
+        return Number.isInteger(count) && count >= 0 ? count : 0;
+      };
 
       function actions() {
         if (phase === "mock-ready") return [
@@ -53,7 +58,11 @@
         if (phase === "mixing") return [stopAction];
         if (phase === "guess") return [stopAction];
         if (phase === "result") return [
-          { id: "new-round", label: "New round", run: newRound },
+          {
+            id: "new-round",
+            label: playedRounds() >= CARD_ROUNDS ? "Finish game" : "Next round",
+            run: () => playedRounds() >= CARD_ROUNDS ? finish() : newRound()
+          },
           { id: "finish-cards", label: "Finish game", run: finish },
           stopAction
         ];
@@ -125,7 +134,7 @@
           ? `${ctx.button("mock-shuffle", "Start mock shuffle", "#a8235a")} ${ctx.button("reveal-mock-cards", "Reveal mock cards")} ${ctx.button("start-real-round", "Skip demo — start real round")}`
           : `${ctx.button("shuffle-cards", "Shuffle", "#a8235a")} ${ctx.button("new-round", "New round")}`;
         ctx.render(
-          `<h2 id="cards-message">${ctx.escape(message)}</h2><div class="cards-board">${cards.map(card => `<button type="button" class="memory-card" data-card="${card.id}" aria-label="Card ${card.id + 1}"></button>`).join("")}</div><p id="cards-instructions" class="muted">${mock ? "Watch how the face-down cards move. This demonstration does not award a prize." : `Gift cards: ${GIFT_COUNT} · Swaps: ${SWAP_COUNT}`}</p><div class="button-row">${controls}</div>`,
+          `<h2 id="cards-message">${ctx.escape(message)}</h2><div class="cards-board">${cards.map(card => `<button type="button" class="memory-card" data-card="${card.id}" aria-label="Card ${card.id + 1}"></button>`).join("")}</div><p id="cards-instructions" class="muted">${mock ? "Watch how the face-down cards move. This demonstration does not award a prize." : `Round ${playedRounds() + 1} of ${CARD_ROUNDS} · Gifts: ${GIFT_COUNT} · No gifts: ${CARD_COUNT - GIFT_COUNT} · Swaps: ${SWAP_COUNT}`}</p><div class="button-row">${controls}</div>`,
           actions(),
           { active: mock }
         );
@@ -137,6 +146,10 @@
       }
 
       function newRound() {
+        if (playedRounds() >= CARD_ROUNDS) {
+          finish();
+          return;
+        }
         runId += 1;
         phase = "show";
         swapCount = 0;
@@ -200,12 +213,18 @@
         cards.forEach(item => { item.element.disabled = true; });
         drawCard(card, true, card.slot + 1);
         setMessage(card.gift ? "You won a gift! 🎁" : "No gift this time! 🫧");
+        const roundsCompleted = playedRounds() + 1;
+        ctx.set("cardsPlayed", roundsCompleted);
+        const instructions = document.querySelector("#cards-instructions");
+        if (instructions) instructions.textContent = `Round ${roundsCompleted} of ${CARD_ROUNDS} complete · Gifts: ${GIFT_COUNT} · No gifts: ${CARD_COUNT - GIFT_COUNT}`;
+        const nextButton = document.querySelector('[data-action="new-round"]');
+        if (nextButton) nextButton.textContent = roundsCompleted >= CARD_ROUNDS ? "Finish game" : "Next round";
         syncActions();
         if (card.gift) ctx.confetti();
       }
 
       return {
-        start: showMockShuffle,
+        start: () => playedRounds() >= CARD_ROUNDS ? finish() : showMockShuffle(),
         stop() {
           runId += 1;
           phase = "idle";
