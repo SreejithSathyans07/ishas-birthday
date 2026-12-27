@@ -486,7 +486,7 @@ p { font-size: 36px; }
 .home-button {
   position: absolute;
   z-index: 3;
-  top: 24px;
+  top: 40px;
   left: 30px;
   padding: 8px 25px;
   border-width: 4px;
