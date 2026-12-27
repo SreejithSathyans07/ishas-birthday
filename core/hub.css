@@ -767,6 +767,161 @@ p { font-size: 36px; }
 .confirm-dialog__cancel { --accent: var(--teal); }
 .confirm-dialog__confirm { --accent: var(--pink); }
 
+@media (max-width: 900px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #stage {
+    position: relative;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  #stage-content {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: 82px 14px 24px;
+    transform: none !important;
+  }
+  .seaweed { width: 220px; height: 500px; opacity: .25; }
+  .sea-creatures { opacity: .3; }
+
+  .home-button, .reset-button {
+    position: fixed;
+    top: 10px;
+    z-index: 10;
+    padding: 7px 12px;
+    border-width: 3px;
+    font-size: 14px;
+  }
+  .home-button { left: 10px; }
+  .reset-button { right: 10px; }
+
+  #view {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-height: calc(100dvh - 106px);
+    height: auto;
+    gap: 16px;
+    overflow: visible;
+    padding: 10px 0;
+  }
+
+  #view h1 { font-size: clamp(30px, 8vw, 48px); }
+  #view h2 { font-size: clamp(25px, 6.5vw, 38px); }
+  #view h3 { font-size: clamp(22px, 5vw, 30px); }
+  #view p { font-size: clamp(16px, 4.2vw, 22px); }
+  #view .eyebrow { font-size: 15px; }
+  #view .lead { max-width: 100%; font-size: clamp(17px, 4.5vw, 23px); }
+  #view .big-art { font-size: clamp(58px, 17vw, 100px); }
+  #view .panel {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+    border-width: 4px;
+    border-radius: 22px;
+  }
+  #view .panel.big-art { min-width: 0 !important; }
+
+  #view button {
+    max-width: 100%;
+    padding: 10px 16px;
+    border-width: 3px;
+    font-size: clamp(15px, 4vw, 19px);
+    white-space: normal;
+  }
+  .button-row { width: 100%; gap: 10px; }
+  .reveal-button-dock {
+    position: static !important;
+    left: auto;
+    bottom: auto;
+    margin-top: auto;
+    transform: none;
+  }
+
+  .hub-heading { width: 100%; padding: 10px 0; }
+  .hub-heading h1 { font-size: clamp(30px, 8vw, 48px); }
+  .hub-heading p { font-size: clamp(17px, 4.5vw, 23px); }
+  .tile-grid {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: none !important;
+    gap: 12px;
+    width: 100%;
+    height: auto;
+  }
+  .game-tile {
+    min-height: 170px;
+    gap: 7px;
+    padding: 14px;
+    border-width: 4px;
+    border-radius: 24px;
+  }
+  .game-tile .tile-art { font-size: 54px; }
+  .game-tile .tile-title { font-size: 25px; }
+  .game-tile .tile-desc { font-size: 17px; }
+  .pager { gap: 8px; font-size: 14px; }
+  .pager button { padding: 8px 10px !important; }
+
+  .rules-list { gap: 10px; }
+  .rules-list .screen-card, .screen-card {
+    padding: 12px;
+    border-width: 3px;
+    border-radius: 16px;
+    font-size: 17px;
+  }
+
+  .timer { gap: 12px; }
+  .timer-value { min-width: 48px; font-size: 38px; }
+  .timer-track { width: auto; height: 16px; flex: 1; border-width: 2px; }
+  .timer-controls { gap: 8px; }
+  .timer-controls button { flex: 1 1 auto; }
+
+  .wheel-pointer { border-right-width: 18px; border-left-width: 18px; border-top-width: 32px; margin-bottom: -16px; }
+  .wheel { width: min(78vw, 380px); height: auto; aspect-ratio: 1; border-width: 7px; }
+  .wheel-label { width: 92px; margin-left: -46px; margin-top: -14px; font-size: 12px; }
+
+  .cards-board { width: min(100%, 560px); height: 310px; }
+  .memory-card {
+    width: calc(33.333% - 12px);
+    height: 140px;
+    gap: 5px;
+    padding: 5px;
+    border-width: 4px;
+    border-radius: 16px;
+    font-size: 30px;
+    transition: left .8s ease-in-out, top .8s ease-in-out, transform .35s ease, background-color .2s ease;
+  }
+  .memory-card small { font-size: 14px; }
+  .card-mark { font-size: 40px; }
+
+  .wave { max-width: 100%; gap: 3px; }
+  .wave i { width: 5px; }
+  .tune-play-controls button { flex: 1 1 42%; }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(100vw, 440px);
+    padding: 24px 18px;
+  }
+  .stock-row { gap: 10px; padding: 10px; font-size: 16px; }
+  .stock-row button { min-width: 0; padding: 8px 10px !important; }
+  .status { position: relative; right: auto; bottom: auto; left: auto; margin-top: 12px; font-size: 14px; }
+}
+
 @media (max-width: 560px) {
   .reset-button { top: 12px; right: 12px; padding: 7px 14px; border-width: 3px; }
   .confirm-dialog__content { gap: 12px; padding: 28px 20px 30px; }

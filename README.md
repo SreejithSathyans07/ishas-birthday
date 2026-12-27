@@ -4,6 +4,8 @@
 
 Open `index.html` in a modern browser. The hub uses plain HTML, CSS, and JavaScript, has no build step or network dependency, and can also be hosted as a static site. For the party, use the browser’s fullscreen control in the host drawer.
 
+The hub and game screens reflow for phone and tablet widths; narrow screens can scroll vertically through longer game screens.
+
 Public site: https://sreejithsathyans07.github.io/ishas-birthday/
 
 Press **H** to open or close host controls; **Esc** closes them. Use **Game Hub** to leave a round (the hub asks for confirmation during active play). Progress and remaining prize stock are saved in the browser; **Reset all games** in the top-right corner clears them after confirmation.

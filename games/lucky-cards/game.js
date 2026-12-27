@@ -33,7 +33,11 @@
         label: "Stop round",
         run: ctx.stopRound,
       };
-      const slotLeft = (slot) => `${slot * CARD_WIDTH}px`;
+      const isCompactBoard = () => window.matchMedia("(max-width: 900px)").matches;
+      const slotLeft = slot => isCompactBoard()
+        ? `${slot % 3 * 33.333}%`
+        : `${slot * CARD_WIDTH}px`;
+      const slotTop = slot => isCompactBoard() ? `${Math.floor(slot / 3) * 155}px` : "0";
       const playedRounds = () => {
         const count = ctx.get("cardsPlayed", 0);
         return Number.isInteger(count) && count >= 0 ? count : 0;
@@ -103,6 +107,7 @@
       function drawCard(card, faceUp, number) {
         card.element.classList.toggle("is-open", faceUp);
         card.element.style.left = slotLeft(card.slot);
+        card.element.style.top = slotTop(card.slot);
         card.element.style.setProperty(
           "--accent",
           faceUp ? "#fffdfa" : "#6b349a",
@@ -243,6 +248,7 @@
             card.element.style.transitionDuration = `${SWAP_MS}ms, 350ms`;
             card.element.style.transform = `translateY(${index ? 35 : -35}px)`;
             card.element.style.left = slotLeft(card.slot);
+            card.element.style.top = slotTop(card.slot);
           });
           swapCount += 1;
           ctx.after(() => {

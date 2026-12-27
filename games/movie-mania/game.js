@@ -219,7 +219,7 @@
         const labels = available
           .map(
             (prize, index) =>
-              `<span class="wheel-label" style="transform:rotate(${index * step + step / 2 - 90}deg) translateX(150px)">${ctx.escape(prize.name)}</span>`,
+              `<span class="wheel-label" style="transform:rotate(${index * step + step / 2 - 90}deg) translateX(${Math.min(150, window.innerWidth * 0.19)}px)">${ctx.escape(prize.name)}</span>`,
           )
           .join("");
         let spun = false;

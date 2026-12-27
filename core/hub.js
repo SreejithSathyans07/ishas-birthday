@@ -509,6 +509,10 @@
   window.addEventListener("resize", fitStage);
 
   function fitStage() {
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      stageContent.style.transform = "none";
+      return;
+    }
     stageContent.style.transform = `translate(-50%, -50%) scale(${Math.max(window.innerWidth / 1920, window.innerHeight / 1080)})`;
   }
 
