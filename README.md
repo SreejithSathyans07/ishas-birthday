@@ -10,7 +10,7 @@ Press **H** to open or close host controls; **Esc** closes them. Use **Game Hub*
 
 ## Deploy
 
-The `Deploy to GitHub Pages` workflow publishes the static site whenever changes are pushed to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. After the first successful workflow run, the site is available at the public URL above.
+This is a plain static site—there is no build or workflow configuration. In the repository settings, open **Pages**, select **Deploy from a branch**, choose **main** and **/(root)**, then click **Save**. GitHub will publish `index.html` and the site files at the public URL above.
 
 ## Update the games
 
