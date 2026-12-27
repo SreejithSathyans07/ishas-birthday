@@ -2,12 +2,12 @@
   "use strict";
 
   const songs = [
-    { id: "song-1", name: "Song 1", info: "", file: "games/name-that-tune/songs/song-1.mp3", fullFile: "games/name-that-tune/songs/song-1-full.mp3" },
-    { id: "song-2", name: "Song 2", info: "", file: "games/name-that-tune/songs/song-2.mp3", fullFile: "games/name-that-tune/songs/song-2-full.mp3" },
-    { id: "song-3", name: "Song 3", info: "", file: "games/name-that-tune/songs/song-3.mp3", fullFile: "games/name-that-tune/songs/song-3-full.mp3" },
-    { id: "song-4", name: "Song 4", info: "", file: "games/name-that-tune/songs/song-4.mp3", fullFile: "games/name-that-tune/songs/song-4-full.mp3" },
-    { id: "song-5", name: "Song 5", info: "", file: "games/name-that-tune/songs/song-5.mp3", fullFile: "games/name-that-tune/songs/song-5-full.mp3" },
-    { id: "song-6", name: "Song 6", info: "", file: "games/name-that-tune/songs/song-6.mp3", fullFile: "games/name-that-tune/songs/song-6-full.mp3" }
+    { id: "song-1", name: "നീ മധു പകരൂ.. മലർ ചൊരിയൂ", info: "", file: "games/name-that-tune/songs/song-1.mp3", fullFile: "games/name-that-tune/songs/song-1-full.mp3" },
+    { id: "song-2", name: "പവിഴമല്ലി പൂത്തുലഞ്ഞ നീല വാനം", info: "", file: "games/name-that-tune/songs/song-2.mp3", fullFile: "games/name-that-tune/songs/song-2-full.mp3" },
+    { id: "song-3", name: "ഓലത്തുമ്പത്തിരുന്നൂയലാടും ചെല്ല പൈങ്കിളീ", info: "", file: "games/name-that-tune/songs/song-3.mp3", fullFile: "games/name-that-tune/songs/song-3-full.mp3" },
+    { id: "song-4", name: "നിലാവിന്റെ നീല ഭസ്മ കുറിയണിഞ്ഞവളെ", info: "", file: "games/name-that-tune/songs/song-4.mp3", fullFile: "games/name-that-tune/songs/song-4-full.mp3" },
+    { id: "song-5", name: "രാര വേണു ഗോപബാല", info: "", file: "games/name-that-tune/songs/song-5.mp3", fullFile: "games/name-that-tune/songs/song-5-full.mp3" },
+    { id: "song-6", name: "ഓ സൈനബ.. അഴകുള്ള സൈനബ", info: "", file: "games/name-that-tune/songs/song-6.mp3", fullFile: "games/name-that-tune/songs/song-6-full.mp3" }
   ];
 
   window.IshaGames = window.IshaGames || {};
