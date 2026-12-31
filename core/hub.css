@@ -527,7 +527,50 @@ p { font-size: 36px; }
 }
 
 .hub-heading { gap: 12px !important; }
-.hub-heading h1 { font-size: 82px; }
+.hub-heading h1 {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  filter: drop-shadow(0 0 7px rgba(0, 150, 154, .42));
+  font-family: "Rambors Regular", "Rambors", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 82px;
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+  animation: mermaid-title-glow 3.2s ease-in-out infinite alternate;
+}
+.hub-title-base, .hub-title-sheen {
+  display: block;
+}
+.hub-title-base {
+  background: linear-gradient(105deg, #00696b 5%, #37a9a0 33%, #6b349a 68%, #a8235a 96%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.hub-title-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.05) 44%, #fff 49%, #b8fff5 52%, rgba(255,255,255,.08) 57%, transparent 62%);
+  background-size: 240% 100%;
+  background-position: -120% 0;
+  background-repeat: no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(255,255,255,.9));
+  pointer-events: none;
+  animation: mermaid-title-light-pass 2.8s linear infinite;
+}
+@keyframes mermaid-title-glow {
+  from { filter: drop-shadow(0 0 5px rgba(0, 150, 154, .32)); }
+  to { filter: drop-shadow(0 0 14px rgba(107, 52, 154, .48)); }
+}
+@keyframes mermaid-title-light-pass {
+  from { background-position: -120% 0; }
+  to { background-position: 120% 0; }
+}
 .hub-heading p { font-size: 35px; }
 .tile-grid {
   display: grid;
@@ -536,7 +579,7 @@ p { font-size: 36px; }
   gap: 24px;
   width: 100%;
   max-width: 1640px;
-  height: 690px;
+  height: 560px;
 }
 .game-tile {
   display: flex;
@@ -544,17 +587,17 @@ p { font-size: 36px; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 24px;
+  gap: 10px;
+  padding: 20px;
   border: 7px solid var(--accent);
   border-radius: 40px;
-  background: rgba(255, 253, 250, .94);
+  background: rgba(255, 253, 250, .82);
   color: var(--plum);
   white-space: normal;
 }
-.game-tile .tile-art { font-size: 92px; line-height: 1; }
-.game-tile .tile-title { color: var(--accent); font-size: 43px; }
-.game-tile .tile-desc { font-size: 27px; line-height: 1.25; }
+.game-tile .tile-art { font-size: 80px; line-height: 1; }
+.game-tile .tile-title { color: var(--accent); font-size: 38px; }
+.game-tile .tile-desc { font-size: 24px; line-height: 1.25; }
 .pager { min-height: 55px; font-size: 26px; }
 
 .rules-list { display: flex; flex-direction: column; gap: 14px; width: 100%; align-items: center; }
@@ -851,7 +894,7 @@ p { font-size: 36px; }
   }
 
   .hub-heading { width: 100%; padding: 10px 0; }
-  .hub-heading h1 { font-size: clamp(30px, 8vw, 48px); }
+  .hub-heading h1 { font-size: clamp(28px, 7.5vw, 48px); }
   .hub-heading p { font-size: clamp(17px, 4.5vw, 23px); }
   .tile-grid {
     grid-template-columns: 1fr !important;
@@ -861,7 +904,7 @@ p { font-size: 36px; }
     height: auto;
   }
   .game-tile {
-    min-height: 170px;
+    min-height: 150px;
     gap: 7px;
     padding: 14px;
     border-width: 4px;
@@ -930,6 +973,7 @@ p { font-size: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hub-heading h1, .hub-title-sheen { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .css-mermaid { left: 4.5%; top: 18%; opacity: 1; }
   .fish-swimmer-one { left: 14px; top: 58%; opacity: .92; }

@@ -257,7 +257,7 @@
       ? `<div class="row pager">${button("previous-page", "← Previous", "#6b349a")}<span>Page ${page + 1} of ${pageCount}</span>${button("next-page", "Next →", "#6b349a")}</div>`
       : "";
     render(
-      `<header class="hub-heading"><h1>Isha’s Birthday Bash</h1><p>Laugh, play and win prizes!</p></header><div class="tile-grid" style="grid-template-columns:repeat(${Math.min(3, games.length)}, minmax(0, 1fr));grid-template-rows:repeat(${Math.ceil(games.length / 3)}, minmax(0, 1fr))">${tiles}</div>${pageControls}`,
+      `<header class="hub-heading"><h1 aria-label="Madhutty's and Dhanu's Birthday Bash"><span class="hub-title-base" aria-hidden="true">Madhutty's and Dhanu's Birthday Bash</span><span class="hub-title-sheen" aria-hidden="true">Madhutty's and Dhanu's Birthday Bash</span></h1><p>Laugh, play and win prizes!</p></header><div class="tile-grid" style="grid-template-columns:repeat(${Math.min(3, games.length)}, minmax(0, 1fr));grid-template-rows:repeat(${Math.ceil(games.length / 3)}, minmax(0, 1fr))">${tiles}</div>${pageControls}`,
       [
         ...games.map(game => ({ id: `game-${game.id}`, label: game.title, run: () => enterGame(game) })),
         ...(pageCount > 1 ? [
@@ -402,6 +402,7 @@
       "card-shuffle": { start: 520, end: 180, duration: 0.18, type: "triangle", volume: 0.42 },
       "wheel-start": { start: 680, end: 120, duration: 0.55, type: "sawtooth", volume: 0.3 },
       "wheel-tick": { start: 880, end: 420, duration: 0.09, type: "square", volume: 0.24 },
+      "ui-click": { start: 880, end: 620, duration: 0.07, type: "triangle", volume: 0.13 },
       "confetti-blast": { start: 125, end: 38, duration: 0.42, type: "sine", volume: 0.7 }
     };
     const sound = sounds[effect];
@@ -534,6 +535,10 @@
     };
   }
 
+  document.addEventListener("click", event => {
+    if (event.target instanceof Element && event.target.closest("button:not(:disabled)"))
+      playSound("ui-click");
+  }, true);
   homeButton.addEventListener("click", requestHub);
   resetButton.addEventListener("click", resetProgress);
   window.addEventListener("keydown", event => {
