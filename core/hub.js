@@ -257,7 +257,7 @@
       ? `<div class="row pager">${button("previous-page", "← Previous", "#6b349a")}<span>Page ${page + 1} of ${pageCount}</span>${button("next-page", "Next →", "#6b349a")}</div>`
       : "";
     render(
-      `<header class="hub-heading"><h1 aria-label="Madhutty's and Dhanu's Birthday Bash"><span class="hub-title-base" aria-hidden="true">Madhutty's and Dhanu's Birthday Bash</span><span class="hub-title-sheen" aria-hidden="true">Madhutty's and Dhanu's Birthday Bash</span></h1><p>Laugh, play and win prizes!</p></header><div class="tile-grid" style="grid-template-columns:repeat(${Math.min(3, games.length)}, minmax(0, 1fr));grid-template-rows:repeat(${Math.ceil(games.length / 3)}, minmax(0, 1fr))">${tiles}</div>${pageControls}`,
+      `<header class="hub-heading"><h1 aria-label="Madhutty and Dhanu's Birthday Bash"><span class="hub-title-base" aria-hidden="true">Madhutty and Dhanu's Birthday Bash</span><span class="hub-title-sheen" aria-hidden="true">Madhutty and Dhanu's Birthday Bash</span></h1><p>Laugh, play and win prizes!</p></header><div class="tile-grid" style="grid-template-columns:repeat(${Math.min(3, games.length)}, minmax(0, 1fr));grid-template-rows:repeat(${Math.ceil(games.length / 3)}, minmax(0, 1fr))">${tiles}</div>${pageControls}`,
       [
         ...games.map(game => ({ id: `game-${game.id}`, label: game.title, run: () => enterGame(game) })),
         ...(pageCount > 1 ? [

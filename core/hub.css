@@ -531,6 +531,7 @@ p { font-size: 36px; }
   position: relative;
   display: inline-block;
   max-width: 100%;
+
   filter: drop-shadow(0 0 7px rgba(0, 150, 154, .42));
   font-family: "Rambors Regular", "Rambors", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-size: 82px;
@@ -538,7 +539,7 @@ p { font-size: 36px; }
   letter-spacing: -.035em;
   line-height: 1.08;
   text-wrap: balance;
-  animation: mermaid-title-glow 3.2s ease-in-out infinite alternate;
+  animation: mermaid-title-glow 3.2s ease-in-out infinite alternate, mermaid-title-breathe 4.5s ease-in-out infinite alternate;
 }
 .hub-title-base, .hub-title-sheen {
   display: block;
@@ -561,7 +562,7 @@ p { font-size: 36px; }
   color: transparent;
   filter: drop-shadow(0 0 8px rgba(255,255,255,.9));
   pointer-events: none;
-  animation: mermaid-title-light-pass 2.8s linear infinite;
+  animation: mermaid-title-light-pass 5s linear infinite;
 }
 @keyframes mermaid-title-glow {
   from { filter: drop-shadow(0 0 5px rgba(0, 150, 154, .32)); }
@@ -570,6 +571,10 @@ p { font-size: 36px; }
 @keyframes mermaid-title-light-pass {
   from { background-position: -120% 0; }
   to { background-position: 120% 0; }
+}
+@keyframes mermaid-title-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.25); }
 }
 .hub-heading p { font-size: 35px; }
 .tile-grid {
