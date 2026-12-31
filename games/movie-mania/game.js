@@ -10,12 +10,13 @@
     { id: "kilichundan", emoji: "🐥👄🥭", answer: "കിളിച്ചുണ്ടൻ മാമ്പഴം" },
   ];
   const prizes = [
-    { id: "water-bottle", name: "Water bottle", available: true },
-    { id: "soap", name: "Soap", available: true },
-    { id: "chocolate", name: "Chocolate", available: true },
-    { id: "notebook", name: "Notebook", available: true },
-    { id: "keychain", name: "Keychain", available: true },
-    { id: "mystery-gift", name: "Mystery gift", available: true },
+    { id: "artificial-plant-1", name: "Artificial Plant 🪴", available: true },
+    { id: "bottle-1", name: "Water Bottle 🥤", available: true },
+    { id: "mug-1", name: "Mug ☕️", available: true },
+    { id: "artificial-plant-2", name: "Artificial Plant 🪴", available: true },
+    { id: "bottle-2", name: "Water Bottle 🥤", available: true },
+    { id: "notebook", name: "Notebook 📒", available: true },
+    { id: "mug-2", name: "Mug ☕️", available: true },
   ];
   const colors = [
     "#f6b8d2",
@@ -24,6 +25,7 @@
     "#ffd0c2",
     "#bbd9f7",
     "#fff0b8",
+    "#bfa9ec",
   ];
 
   window.IshaGames = window.IshaGames || {};
@@ -36,6 +38,7 @@
     order: 1,
     enabled: true,
     rules: [
+      "ഇമോജിസ് കൂട്ടിയോജിപ്പിച്ചു ശരിയായ സിനിമാപ്പേര് കണ്ടു പിടിക്കുക",
       "ഉത്തരം അറിയാമെങ്കിൽ കൈ പൊക്കുക!",
       "ആദ്യം കൈ പോകുന്ന ആൾക്ക് ഉത്തരം പറയാം ",
       "ഉത്തരം പറയാൻ 60 സെക്കൻഡ് സമയമുണ്ട്!",

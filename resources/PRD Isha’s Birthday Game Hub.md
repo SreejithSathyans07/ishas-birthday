@@ -51,20 +51,20 @@ Guess a movie from emojis. Screens: intro, rules, puzzle, reveal, prize wheel, p
 
 ## Game 02: Lucky Cards
 
-A shuffle-and-guess memory game with 6 cards: 3 hide a gift and 3 are empty. Play 6 rounds.
+A shuffle-and-guess memory game with 6 cards and 6 rounds. Up to 3 cards hide prizes and the rest are empty. The prize pool is 3 artificial plants, 1 water bottle, 1 mug, and 1 notebook; a claimed prize is removed and replaced from the remaining queue in the next round.
 
 1. All cards are shown face up.
-2. The host presses Shuffle. The cards turn face down and swap in pairs, 8 swaps at about 0.8 seconds each.
+2. The host presses Shuffle. The cards turn face down, wait 2 seconds, then swap in pairs for 12 swaps at about 0.7 seconds each.
 3. Numbers 1–6 appear after the shuffle stops.
 4. The participant calls a number and the host clicks that card.
-5. A gift card means the participant claims the gift. An empty card means no gift.
+5. A prize card means the participant claims the displayed prize. An empty card means no gift.
 6. New round resets and re-mixes the cards.
 
 - [ ] Each swap is visible enough to follow from the audience
 - [ ] Clicks are ignored while shuffling, and only one card can be picked per round
-- [ ] Gift count, swap count and swap speed are configurable
+- [ ] Prize stock, active prize count, swap count and swap speed are configurable
 
-A blind guess wins one time in two. Use fewer gift cards to make tracking matter more.
+A blind guess has a 50% chance while three prizes are active; the chance decreases as the prize pool is claimed.
 
 ## Game 03: Name That Tune
 

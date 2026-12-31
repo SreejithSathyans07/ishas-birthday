@@ -17,7 +17,7 @@ This is a plain static site—there is no build or workflow configuration. In th
 ## Update the games
 
 - Movie clues and prize names: `games/movie-mania/game.js`
-- Lucky Cards starts with a no-prize mock shuffle; gift count, card count, swap count, and speed are constants at the top of `games/lucky-cards/game.js`. Card shuffles and the movie prize wheel have generated sound effects.
+- Lucky Cards starts with a no-prize mock shuffle. It has six total prizes (three artificial plants, one water bottle, one mug, and one notebook), with up to three prize cards active per round. Claimed prizes are removed and replaced from the remaining queue; the shuffle begins two seconds after the button is clicked. Card count, swap count, and speed are constants at the top of `games/lucky-cards/game.js`. Card shuffles and the movie prize wheel have generated sound effects.
 - Tune list: `games/name-that-tune/game.js`; add short clips named `song-1.mp3` through `song-6.mp3` and matching full tracks named `song-1-full.mp3` through `song-6-full.mp3` to `games/name-that-tune/songs/`, then update each song’s title and details in the tune list. The challenge plays the 20-second clip; revealing the answer plays the matching full track for up to one minute.
 - Enable, disable, or order games: each module’s registry metadata
 

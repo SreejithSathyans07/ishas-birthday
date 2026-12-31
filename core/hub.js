@@ -343,9 +343,10 @@
   }
 
   function confetti() {
+    playSound("confetti-blast");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const colors = ["#a8235a", "#6b349a", "#00969a", "#ffc83d"];
-    for (let index = 0; index < 75; index += 1) {
+    for (let index = 0; index < 180; index += 1) {
       const piece = document.createElement("i");
       piece.className = "confetti";
       piece.style.left = `${Math.random() * 1920}px`;
@@ -400,7 +401,8 @@
     const sounds = {
       "card-shuffle": { start: 520, end: 180, duration: 0.18, type: "triangle", volume: 0.42 },
       "wheel-start": { start: 680, end: 120, duration: 0.55, type: "sawtooth", volume: 0.3 },
-      "wheel-tick": { start: 880, end: 420, duration: 0.09, type: "square", volume: 0.24 }
+      "wheel-tick": { start: 880, end: 420, duration: 0.09, type: "square", volume: 0.24 },
+      "confetti-blast": { start: 125, end: 38, duration: 0.42, type: "sine", volume: 0.7 }
     };
     const sound = sounds[effect];
     if (!sound) return;
@@ -412,6 +414,38 @@
       const context = soundContext;
       const play = () => {
         if (context !== soundContext || context.state === "closed") return;
+        if (effect === "confetti-blast") {
+          const startAt = context.currentTime + 0.01;
+          const duration = 0.38;
+          const buffer = context.createBuffer(
+            1,
+            Math.ceil(context.sampleRate * duration),
+            context.sampleRate,
+          );
+          const samples = buffer.getChannelData(0);
+          for (let index = 0; index < samples.length; index += 1)
+            samples[index] = Math.random() * 2 - 1;
+
+          const noise = context.createBufferSource();
+          const noiseGain = context.createGain();
+          noise.buffer = buffer;
+          noiseGain.gain.setValueAtTime(0.55, startAt);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, startAt + duration);
+          noise.connect(noiseGain).connect(context.destination);
+          noise.start(startAt);
+
+          const boom = context.createOscillator();
+          const boomGain = context.createGain();
+          boom.type = "sine";
+          boom.frequency.setValueAtTime(125, startAt);
+          boom.frequency.exponentialRampToValueAtTime(38, startAt + 0.42);
+          boomGain.gain.setValueAtTime(0.7, startAt);
+          boomGain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.42);
+          boom.connect(boomGain).connect(context.destination);
+          boom.start(startAt);
+          boom.stop(startAt + 0.42);
+          return;
+        }
         const oscillator = context.createOscillator();
         const gain = context.createGain();
         const startAt = context.currentTime + 0.01;

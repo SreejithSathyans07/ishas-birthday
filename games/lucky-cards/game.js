@@ -4,9 +4,19 @@
   const GIFT_COUNT = 3;
   const CARD_COUNT = 6;
   const CARD_ROUNDS = 6;
-  const SWAP_COUNT = 8;
-  const SWAP_MS = 800;
+  const SWAP_COUNT = 12;
+  const SWAP_MS = 700;
   const CARD_WIDTH = 230;
+  const PRIZES = [
+    { id: "plant-1", name: "Artificial plant", emoji: "🪴" },
+    { id: "plant-2", name: "Artificial plant", emoji: "🪴" },
+    { id: "plant-3", name: "Artificial plant", emoji: "🪴" },
+    { id: "water-bottle", name: "Water bottle", emoji: "🥤" },
+    { id: "mug", name: "Mug", emoji: "☕️" },
+    { id: "notebook", name: "Notebook", emoji: "📒" },
+  ];
+  const PRIZE_BY_ID = new Map(PRIZES.map((prize) => [prize.id, prize]));
+  const PRIZE_STATE_KEY = "cardPrizeState";
 
   window.IshaGames = window.IshaGames || {};
   window.IshaGames.luckyCards = {
@@ -18,7 +28,7 @@
     order: 2,
     enabled: true,
     rules: [
-      "ആറ് കാർഡുകളുണ്ട്. മൂന്നെണ്ണത്തിൽ സമ്മാനവും ബാക്കി മൂന്നെണ്ണത്തിൽ ഒന്നുമില്ല!",
+      "ആറ് കാർഡുകളുണ്ട്. പരമാവധി മൂന്നെണ്ണത്തിൽ സമ്മാനവും ബാക്കി കാർഡുകളിൽ ഒന്നുമില്ല!",
       "കാർഡുകൾ അങ്ങോട്ടും ഇങ്ങോട്ടും മാറുന്നത് ശ്രദ്ധിച്ച് നോക്കുക!",
       "ഒരു നമ്പർ വിളിച്ച് ഒരു കാർഡ് തിരഞ്ഞെടുക്കാം. ഓരോ റൗണ്ടിലും ഒരവസരം മാത്രം!",
     ],
@@ -27,6 +37,69 @@
       let phase = "idle";
       let swapCount = 0;
       let runId = 0;
+      let prizeState = loadPrizeState();
+
+      function shuffled(items) {
+        const result = [...items];
+        for (let index = result.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [result[index], result[swapIndex]] = [
+            result[swapIndex],
+            result[index],
+          ];
+        }
+        return result;
+      }
+
+      function validPrizeState(state) {
+        if (
+          !state ||
+          !Array.isArray(state.remaining) ||
+          !Array.isArray(state.active)
+        )
+          return false;
+        const remaining = new Set(state.remaining);
+        const active = new Set(state.active);
+        return (
+          remaining.size === state.remaining.length &&
+          state.remaining.every((id) => PRIZE_BY_ID.has(id)) &&
+          active.size === state.active.length &&
+          state.active.every((id) => remaining.has(id)) &&
+          state.active.length === Math.min(GIFT_COUNT, state.remaining.length)
+        );
+      }
+
+      function loadPrizeState() {
+        const saved = ctx.get(PRIZE_STATE_KEY, null);
+        if (validPrizeState(saved)) return saved;
+        const remaining = shuffled(PRIZES.map((prize) => prize.id));
+        const initial = {
+          remaining,
+          active: remaining.slice(0, GIFT_COUNT),
+        };
+        ctx.set(PRIZE_STATE_KEY, initial);
+        return initial;
+      }
+
+      function savePrizeState() {
+        ctx.set(PRIZE_STATE_KEY, prizeState);
+      }
+
+      function replaceClaimedPrize(prizeId) {
+        prizeState.remaining = prizeState.remaining.filter(
+          (id) => id !== prizeId,
+        );
+        prizeState.active = prizeState.active.filter((id) => id !== prizeId);
+        const active = new Set(prizeState.active);
+        for (const id of prizeState.remaining) {
+          if (prizeState.active.length >= GIFT_COUNT) break;
+          if (!active.has(id)) {
+            prizeState.active.push(id);
+            active.add(id);
+          }
+        }
+        savePrizeState();
+      }
 
       const stopAction = {
         id: "stop-round",
@@ -114,7 +187,14 @@
         );
         card.element.style.background = faceUp ? "#fffdfa" : "#6b349a";
         card.element.style.color = faceUp ? "#2e1a52" : "#fff";
-        card.element.innerHTML = `<span class="card-mark">${faceUp ? (card.gift ? "🎁" : "○") : "?"}</span><small>${number || (faceUp ? (card.gift ? "Gift" : "Empty") : "")}</small>`;
+        const prize = card.prizeId ? PRIZE_BY_ID.get(card.prizeId) : null;
+        const mark = faceUp
+          ? card.gift
+            ? prize?.emoji || "🎁"
+            : "☹️"
+          : "?";
+        const label = number || (faceUp ? prize?.name || (card.gift ? "Gift" : "No gift") : "");
+        card.element.innerHTML = `<span class="card-mark">${mark}</span><small>${label}</small>`;
         card.element.disabled = phase !== "guess";
       }
 
@@ -138,6 +218,7 @@
         cards = Array.from({ length: CARD_COUNT }, (_, index) => ({
           id: index,
           gift: index < GIFT_COUNT,
+          prizeId: null,
           slot: index,
           element: null,
         }));
@@ -175,7 +256,7 @@
           ? `${ctx.button("mock-shuffle", "Start mock shuffle", "#a8235a")} ${ctx.button("reveal-mock-cards", "Reveal mock cards")} ${ctx.button("start-real-round", "Skip demo — start real round")}`
           : `${ctx.button("shuffle-cards", "Shuffle", "#a8235a")} ${ctx.button("new-round", "New round")}`;
         ctx.render(
-          `<h2 id="cards-message">${ctx.escape(message)}</h2><div class="cards-board">${cards.map((card) => `<button type="button" class="memory-card" data-card="${card.id}" aria-label="Card ${card.id + 1}"></button>`).join("")}</div><p id="cards-instructions" class="muted">${mock ? "Watch how the face-down cards move. This demonstration does not award a prize." : `Round ${playedRounds() + 1} of ${CARD_ROUNDS} · Gifts: ${GIFT_COUNT} · No gifts: ${CARD_COUNT - GIFT_COUNT} · Swaps: ${SWAP_COUNT}`}</p><div class="button-row">${controls}</div>`,
+          `<h2 id="cards-message">${ctx.escape(message)}</h2><div class="cards-board">${cards.map((card) => `<button type="button" class="memory-card" data-card="${card.id}" aria-label="Card ${card.id + 1}"></button>`).join("")}</div><p id="cards-instructions" class="muted">${mock ? "Watch how the face-down cards move. This demonstration does not award a prize." : `Round ${playedRounds() + 1} of ${CARD_ROUNDS} · Gifts: ${prizeState.active.length} · No gifts: ${CARD_COUNT - prizeState.active.length} · Swaps: ${SWAP_COUNT}`}</p><div class="button-row">${controls}</div>`,
           actions(),
           { active: mock },
         );
@@ -194,20 +275,18 @@
         runId += 1;
         phase = "show";
         swapCount = 0;
-        const shuffled = Array.from({ length: CARD_COUNT }, (_, index) => ({
+        const prizeIds = shuffled(prizeState.active);
+        const cardPrizes = shuffled([
+          ...prizeIds,
+          ...Array(CARD_COUNT - prizeIds.length).fill(null),
+        ]);
+        cards = cardPrizes.map((prizeId, index) => ({
           id: index,
-          gift: index < GIFT_COUNT,
+          gift: prizeId !== null,
+          prizeId,
           slot: index,
           element: null,
         }));
-        for (let index = shuffled.length - 1; index > 0; index -= 1) {
-          const swapIndex = Math.floor(Math.random() * (index + 1));
-          [shuffled[index], shuffled[swapIndex]] = [
-            shuffled[swapIndex],
-            shuffled[index],
-          ];
-        }
-        cards = shuffled;
         renderBoard("Remember where the gifts are!", false);
       }
 
@@ -215,7 +294,11 @@
         if (mock ? phase !== "mock-ready" : phase !== "show") return;
         phase = mock ? "mock-mixing" : "mixing";
         const currentRun = ++runId;
-        setMessage(mock ? "Mock shuffle — watch closely!" : "Keep watching...");
+        setMessage(
+          mock
+            ? "Mock shuffle starts in 2 seconds — watch closely!"
+            : "Get ready — shuffling starts in 2 seconds...",
+        );
         cards.forEach((card) => drawCard(card, false));
         syncActions();
 
@@ -236,6 +319,8 @@
             syncActions();
             return;
           }
+          if (swapCount === 0)
+            setMessage(mock ? "Mock shuffle — watch closely!" : "Keep watching...");
           const first = Math.floor(Math.random() * CARD_COUNT);
           const second =
             (first + 1 + Math.floor(Math.random() * (CARD_COUNT - 1))) %
@@ -258,7 +343,7 @@
             swapNext();
           }, SWAP_MS);
         }
-        swapNext();
+        ctx.after(swapNext, 2000);
       }
 
       function choose(card) {
@@ -268,12 +353,17 @@
           item.element.disabled = true;
         });
         drawCard(card, true, card.slot + 1);
-        setMessage(card.gift ? "You won a gift! 🎁" : "No gift this time! 🫧");
+        if (card.gift) replaceClaimedPrize(card.prizeId);
+        setMessage(
+          card.gift
+            ? `You won: ${PRIZE_BY_ID.get(card.prizeId).name}! 🎁`
+            : "No gift this time! ☹️",
+        );
         const roundsCompleted = playedRounds() + 1;
         ctx.set("cardsPlayed", roundsCompleted);
         const instructions = document.querySelector("#cards-instructions");
         if (instructions)
-          instructions.textContent = `Round ${roundsCompleted} of ${CARD_ROUNDS} complete · Gifts: ${GIFT_COUNT} · No gifts: ${CARD_COUNT - GIFT_COUNT}`;
+          instructions.textContent = `Round ${roundsCompleted} of ${CARD_ROUNDS} complete · Gifts: ${prizeState.active.length} · No gifts: ${CARD_COUNT - prizeState.active.length}`;
         const nextButton = document.querySelector('[data-action="new-round"]');
         if (nextButton)
           nextButton.textContent =
